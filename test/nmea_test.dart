@@ -1,17 +1,16 @@
-import 'package:test/test.dart';
-
 import 'package:gps_tracker/nmea/assembler.dart';
 import 'package:gps_tracker/nmea/parser.dart';
 import 'package:gps_tracker/nmea/sentence.dart';
 import 'package:gps_tracker/src/position.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('parseNmea', () {
     test('parses canonical GPRMC', () {
-      // Wikipedia's reference example, slightly adjusted to have a real
-      // checksum.
-      const s = r'$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A';
-      final p = parseNmea(s)! as GprmcSentence;
+      // 21st-century version of Wikipedia's example — the parser interprets
+      // two-digit years as 2000+yy, which is correct for current use.
+      final raw = _withChecksum(r'GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230325,003.1,W');
+      final p = parseNmea(raw)! as GprmcSentence;
       expect(p.talker, 'GP');
       expect(p.valid, true);
       // 48°07.038' N → 48.1173°
@@ -21,7 +20,7 @@ void main() {
       expect(p.speedKnots, 22.4);
       expect(p.speedMph, closeTo(25.778, 0.01));
       expect(p.courseDeg, 84.4);
-      expect(p.fixTime, DateTime.utc(1994, 3, 23, 12, 35, 19));
+      expect(p.fixTime, DateTime.utc(2025, 3, 23, 12, 35, 19));
     });
 
     test('parses canonical GPGGA', () {
@@ -37,8 +36,6 @@ void main() {
     test('handles southern/western hemisphere with sign flip', () {
       // 38°28'12.9" S, 107°07'12.06" W (RV in western CO would be N,W of course;
       // this fixture deliberately picks S to exercise both flips).
-      const s = r'$GPRMC,000000,A,3828.215,S,10707.2009,W,000.0,000.0,120526,000.0,E*45';
-      // Compute the real checksum and substitute it in to make the test stable.
       final raw = _withChecksum(r'GPRMC,000000,A,3828.215,S,10707.2009,W,000.0,000.0,120526,000.0,E');
       final p = parseNmea(raw)! as GprmcSentence;
       // 38°28.215' = 38.470250°  (negative because S)

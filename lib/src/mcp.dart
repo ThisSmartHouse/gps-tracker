@@ -63,7 +63,7 @@ Handler buildMcpHandler({required Storage storage, required String defaultDevice
       }
       return _rpcResult(id, result);
     } on _RpcException catch (e) {
-      return _rpcError(id, e.code, e.message, data: e.data);
+      return _rpcError(id, e.code, e.message);
     } catch (e, st) {
       return _rpcError(id, -32603, 'Internal error: $e', data: st.toString());
     }
@@ -330,8 +330,7 @@ Response _rpcError(Object? id, int code, String message, {Object? data}) {
 class _RpcException implements Exception {
   final int code;
   final String message;
-  final Object? data;
-  _RpcException(this.code, this.message, [this.data]);
+  _RpcException(this.code, this.message);
   @override
   String toString() => 'RpcException($code, $message)';
 }

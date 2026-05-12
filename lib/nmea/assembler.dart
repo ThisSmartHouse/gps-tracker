@@ -42,7 +42,7 @@ class NmeaAssembler {
   void feed(NmeaSentence sentence, String sourceAddr) {
     final now = _clock();
     switch (sentence) {
-      case GprmcSentence rmc:
+      case final GprmcSentence rmc:
         final key = _keyFor(rmc.fixTime, sourceAddr);
         final p = _pending.putIfAbsent(
           key,
@@ -50,7 +50,7 @@ class NmeaAssembler {
         );
         p.rmc = rmc;
         _maybeEmit(key, p);
-      case GpggaSentence gga:
+      case final GpggaSentence gga:
         // GGA carries time-of-day only — but our key uses the same UTC date
         // as a recent RMC (if any). We try to match the closest pending key.
         final matched = _matchGgaKey(gga.timeOfDay, sourceAddr);
@@ -116,9 +116,11 @@ class NmeaAssembler {
   }
 
   void _maybeEmit(String key, _Pending p) {
-    // We require RMC to emit — GGA alone has no date, so we can't build a
-    // proper fixTime. RMC alone → emit without altitude/quality.
+    // Need RMC for the datetime — without it we can't build a fixTime.
     if (p.rmc == null) return;
+    // Need GGA for altitude/quality. If it hasn't arrived yet, wait for the
+    // reaper (which will emit with NULL altitude after kReaperWindow).
+    if (p.gga == null) return;
     _emit(key, p, _clock(), forced: false);
   }
 

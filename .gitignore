@@ -1,7 +1,7 @@
 .dart_tool/
 .packages
 build/
-pubspec.lock
+# pubspec.lock is intentionally committed — this is an application, not a library.
 
 # Local data — never check in fixtures of real GPS positions or DB files
 *.db
