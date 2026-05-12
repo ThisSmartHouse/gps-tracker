@@ -1,0 +1,11 @@
+.dart_tool/
+.git/
+.idea/
+.vscode/
+build/
+test/
+*.db
+*.db-wal
+*.db-shm
+pubspec.lock
+README.md

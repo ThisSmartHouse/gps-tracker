@@ -1,0 +1,15 @@
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# Local data — never check in fixtures of real GPS positions or DB files
+*.db
+*.db-wal
+*.db-shm
+test/fixtures/*.bin
+
+# IDE
+.vscode/
+.idea/
+*.iml

@@ -1,0 +1,19 @@
+services:
+  gps-tracker:
+    build: .
+    image: gps-tracker:local
+    container_name: gps-tracker
+    restart: unless-stopped
+    ports:
+      # NMEA in: UDP 5031, matching Pepwave's GPS forwarding destination.
+      - "5031:5031/udp"
+      # HTTP API + MCP JSON-RPC.
+      - "8002:8002/tcp"
+    volumes:
+      # SQLite DB on the library drive (sdb), not the cramped rootfs.
+      - /srv/library/gps:/data
+    environment:
+      GPS_DB_PATH: /data/positions.db
+      GPS_UDP_PORT: 5031
+      GPS_HTTP_PORT: 8002
+      GPS_DEVICE_ID: SARA
