@@ -1,6 +1,10 @@
 services:
   gps-tracker:
-    build: .
+    build:
+      context: .
+      # Network host during build because the Pi's Docker bridge DNS doesn't
+      # resolve deb.debian.org / pub.dev cleanly. Runtime networking is fine.
+      network: host
     image: gps-tracker:local
     container_name: gps-tracker
     restart: unless-stopped
