@@ -18,7 +18,7 @@ RUN dart compile exe bin/server.dart -o /app/gps-tracker
 FROM debian:bookworm-slim AS runtime
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libsqlite3-0 ca-certificates \
+ && apt-get install -y --no-install-recommends libsqlite3-0 ca-certificates wget \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /usr/lib/aarch64-linux-gnu/libsqlite3.so.0 /usr/lib/aarch64-linux-gnu/libsqlite3.so
 
